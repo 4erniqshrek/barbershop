@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  BARBER
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum NotificationType {
+  CONFIRMATION
+  ADMIN_ALERT
+  CANCELLATION
+  RESCHEDULE
+  REMINDER
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+/// Staff accounts. Admins are users with role ADMIN.
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  barber       Barber?
+
+  @@map("users")
+}
+
+model Customer {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  firstName    String        @map("first_name")
+  lastName     String        @map("last_name")
+  phone        String
+  email        String?       @unique
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  appointments Appointment[]
+  reviews      Review[]
+
+  @@index([phone])
+  @@map("customers")
+}
+
+model Barber {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String?        @unique @map("user_id") @db.Uuid
+  name         String
+  bio          String         @default("")
+  photoUrl     String?        @map("photo_url")
+  active       Boolean        @default(true)
+  user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments Appointment[]
+  workingHours WorkingHours[]
+  breaks       BarberBreak[]
+  timeOff      TimeOff[]
+  blockedSlots BlockedSlot[]
+
+  @@map("barbers")
+}
+
+model Service {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String        @unique
+  description  String        @default("")
+  durationMin  Int           @map("duration_min")
+  priceCents   Int           @map("price_cents")
+  active       Boolean       @default(true)
+  sortOrder    Int           @default(0) @map("sort_order")
+  appointments Appointment[]
+
+  @@map("services")
+}
+
+model Appointment {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference     String              @unique
+  customerId    String              @map("customer_id") @db.Uuid
+  barberId      String              @map("barber_id") @db.Uuid
+  serviceId     String              @map("service_id") @db.Uuid
+  startsAt      DateTime            @map("starts_at") @db.Timestamptz(3)
+  endsAt        DateTime            @map("ends_at") @db.Timestamptz(3)
+  status        AppointmentStatus   @default(CONFIRMED)
+  priceCents    Int                 @map("price_cents")
+  notes         String              @default("")
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customer      Customer            @relation(fields: [customerId], references: [id])
+  barber        Barber              @relation(fields: [barberId], references: [id])
+  service       Service             @relation(fields: [serviceId], references: [id])
+  notifications EmailNotification[]
+
+  @@index([barberId, startsAt])
+  @@index([customerId])
+  @@index([status, startsAt])
+  @@map("appointments")
+}
+
+/// Times are minutes after local midnight. weekday: 0 = Sunday.
+model WorkingHours {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  barberId String @map("barber_id") @db.Uuid
+  weekday  Int
+  startMin Int    @map("start_min")
+  endMin   Int    @map("end_min")
+  barber   Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@unique([barberId, weekday, startMin])
+  @@map("working_hours")
+}
+
+model BarberBreak {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  barberId String @map("barber_id") @db.Uuid
+  weekday  Int
+  startMin Int    @map("start_min")
+  endMin   Int    @map("end_min")
+  barber   Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([barberId, weekday])
+  @@map("barber_breaks")
+}
+
+/// Days off and holidays. A null barberId closes the whole shop.
+model TimeOff {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  barberId  String?  @map("barber_id") @db.Uuid
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+  reason    String   @default("")
+  barber    Barber?  @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([startDate, endDate])
+  @@map("time_off")
+}
+
+model BlockedSlot {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  barberId String   @map("barber_id") @db.Uuid
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime @map("ends_at") @db.Timestamptz(3)
+  reason   String   @default("")
+  barber   Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@index([barberId, startsAt])
+  @@map("blocked_slots")
+}
+
+model Review {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String?   @map("customer_id") @db.Uuid
+  authorName String    @map("author_name")
+  rating     Int
+  body       String
+  approved   Boolean   @default(false)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@map("reviews")
+}
+
+/// Single row (id = 1).
+model BusinessSettings {
+  id                  Int    @id @default(1)
+  shopName            String @map("shop_name")
+  phone               String @default("")
+  email               String @default("")
+  address             String @default("")
+  timeZone            String @default("Europe/Sofia") @map("time_zone")
+  currency            String @default("EUR")
+  slotIntervalMin     Int    @default(15) @map("slot_interval_min")
+  minNoticeMin        Int    @default(120) @map("min_notice_min")
+  maxAdvanceDays      Int    @default(60) @map("max_advance_days")
+  cancelNoticeMin     Int    @default(1440) @map("cancel_notice_min")
+  reminderHoursBefore Int    @default(24) @map("reminder_hours_before")
+
+  @@map("business_settings")
+}
+
+model EmailNotification {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  appointmentId String             @map("appointment_id") @db.Uuid
+  type          NotificationType
+  recipient     String
+  status        NotificationStatus @default(QUEUED)
+  sendAt        DateTime           @default(now()) @map("send_at") @db.Timestamptz(3)
+  sentAt        DateTime?          @map("sent_at") @db.Timestamptz(3)
+  error         String?
+  appointment   Appointment        @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([status, sendAt])
+  @@map("email_notifications")
+}
