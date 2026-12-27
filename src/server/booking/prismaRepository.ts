@@ -12,14 +12,14 @@ export function prismaRepository(db: PrismaClient): BookingRepository {
       db.service.findMany({
         where: { active: true },
         orderBy: { sortOrder: "asc" },
-        select: { id: true, name: true, description: true, durationMin: true, priceCents: true },
+        select: { id: true, name: true, nameBg: true, description: true, descriptionBg: true, durationMin: true, priceCents: true },
       }),
 
     barbers: () =>
       db.barber.findMany({
         where: { active: true },
         orderBy: { name: "asc" },
-        select: { id: true, name: true, bio: true, photoUrl: true },
+        select: { id: true, name: true, nameBg: true, bio: true, photoUrl: true },
       }),
 
     async schedule(barberId, from, to) {

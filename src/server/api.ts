@@ -6,4 +6,5 @@ import { prismaRepository } from "./booking/prismaRepository";
 const store = globalThis as { prisma?: PrismaClient };
 const db = (store.prisma ??= new PrismaClient());
 
-export const api = bookingHandlers(prismaRepository(db));
+export const repo = prismaRepository(db);
+export const api = bookingHandlers(repo);

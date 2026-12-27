@@ -65,6 +65,7 @@ model Barber {
   id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String?        @unique @map("user_id") @db.Uuid
   name         String
+  nameBg       String         @default("") @map("name_bg")
   bio          String         @default("")
   photoUrl     String?        @map("photo_url")
   active       Boolean        @default(true)
@@ -81,6 +82,8 @@ model Barber {
 model Service {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name         String        @unique
+  nameBg       String        @default("") @map("name_bg")
+  descriptionBg String       @default("") @map("description_bg")
   description  String        @default("")
   durationMin  Int           @map("duration_min")
   priceCents   Int           @map("price_cents")

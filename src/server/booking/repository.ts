@@ -3,7 +3,9 @@ import type { Interval, WeeklyRange } from "./slots";
 export interface ServiceInfo {
   id: string;
   name: string;
+  nameBg: string;
   description: string;
+  descriptionBg: string;
   durationMin: number;
   priceCents: number;
 }
@@ -11,6 +13,7 @@ export interface ServiceInfo {
 export interface BarberInfo {
   id: string;
   name: string;
+  nameBg: string;
   bio: string;
   photoUrl: string | null;
 }

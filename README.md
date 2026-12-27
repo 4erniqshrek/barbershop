@@ -33,7 +33,7 @@ Folders marked (later) do not exist yet.
 
 - [x] Phase 1: database schema, migration, seed data, availability and cancellation rules, double-booking protection
 - [x] Phase 2: Next.js setup, booking API, validation, rate limiting (Prisma and Next.js parts are verified by CI)
-- [ ] Phase 3: public pages and 6-step booking flow
+- [x] Phase 3: Bulgarian and English pages, 6-step booking flow (photos still to add)
 - [ ] Phase 4: admin login and dashboard
 - [ ] Phase 5: emails, reminders, cancel and reschedule links
 - [ ] Phase 6: SEO, legal pages, API tests, deployment guide, optional Stripe
@@ -52,6 +52,8 @@ Needs Node 22+ and PostgreSQL 16.
     npx prisma generate
     npm run test:integration    # adds one test booking to the database
     npm run dev                 # http://localhost:3000
+
+Shop details are in `src/content/shop.ts`, page wording in `src/content/i18n.ts`.
 
 ## API
 

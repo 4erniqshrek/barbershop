@@ -15,8 +15,8 @@ function setup() {
     settings: async () => ({
       timeZone: "Europe/Sofia", currency: "EUR", slotIntervalMin: 30, minNoticeMin: 120, maxAdvanceDays: 60,
     }),
-    services: async () => [{ id: serviceId, name: "Haircut", description: "", durationMin: 30, priceCents: 1500 }],
-    barbers: async () => [{ id: barberId, name: "Sample", bio: "", photoUrl: null }],
+    services: async () => [{ id: serviceId, name: "Haircut", nameBg: "", description: "", descriptionBg: "", durationMin: 30, priceCents: 1500 }],
+    barbers: async () => [{ id: barberId, name: "Sample", nameBg: "", bio: "", photoUrl: null }],
     schedule: async () => ({
       workingHours: [{ weekday: 1, startMin: 600, endMin: 720 }],
       breaks: [],
