@@ -16,20 +16,23 @@ One Next.js app (App Router, TypeScript, Tailwind). Pages and the REST API deplo
 
 Folders marked (later) do not exist yet.
 
+    src/server/booking/handlers.ts          REST handlers
+    src/server/booking/prismaRepository.ts  database queries
+
     prisma/              schema, migrations, seed
     src/server/booking/  availability and booking rules
     src/server/auth/     (later) admin sessions, password hashing
     src/server/email/    (later) templates and sending
     src/app/(site)/      (later) public pages
     src/app/admin/       (later) dashboard
-    src/app/api/         (later) REST endpoints
+    src/app/api/         REST endpoints
     src/components/      (later) shared UI
     tests/               automated tests
 
 ## Checklist
 
 - [x] Phase 1: database schema, migration, seed data, availability and cancellation rules, double-booking protection
-- [ ] Phase 2: Next.js setup, booking API, validation, rate limiting
+- [x] Phase 2: Next.js setup, booking API, validation, rate limiting (Prisma and Next.js parts are verified by CI)
 - [ ] Phase 3: public pages and 6-step booking flow
 - [ ] Phase 4: admin login and dashboard
 - [ ] Phase 5: emails, reminders, cancel and reschedule links
@@ -46,6 +49,21 @@ Needs Node 22+ and PostgreSQL 16.
     npm run db:migrate
     npm run db:seed
     npm run test:db
+    npx prisma generate
+    npm run test:integration    # adds one test booking to the database
+    npm run dev                 # http://localhost:3000
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /api/services | Active services and currency |
+| GET | /api/barbers | Active barbers |
+| GET | /api/availability?serviceId=&barberId=&date=YYYY-MM-DD | Free start times (UTC) |
+| POST | /api/bookings | Create a booking (JSON: serviceId, barberId, startsAt, firstName, lastName, phone, email, notes) |
+
+Limits: 5 booking attempts per 10 minutes per address (counted per server instance),
+and 3 upcoming bookings per email.
 
 ## Put it on GitHub
 
