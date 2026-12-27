@@ -34,7 +34,7 @@ Folders marked (later) do not exist yet.
 - [x] Phase 1: database schema, migration, seed data, availability and cancellation rules, double-booking protection
 - [x] Phase 2: Next.js setup, booking API, validation, rate limiting (Prisma and Next.js parts are verified by CI)
 - [x] Phase 3: Bulgarian and English pages, 6-step booking flow (photos still to add)
-- [ ] Phase 4: admin login and dashboard
+- [x] Phase 4: admin login, appointments, walk-ins, time off, services (barber, settings and customer screens still to do)
 - [ ] Phase 5: emails, reminders, cancel and reschedule links
 - [ ] Phase 6: SEO, legal pages, API tests, deployment guide, optional Stripe
 
@@ -54,6 +54,14 @@ Needs Node 22+ and PostgreSQL 16.
     npm run dev                 # http://localhost:3000
 
 Shop details are in `src/content/shop.ts`, page wording in `src/content/i18n.ts`.
+
+## Admin
+
+Set `SESSION_SECRET` in `.env` (or your host's settings), then create your account once:
+
+    ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a long password' npm run admin:create
+
+Sign in at `/bg/admin` or `/en/admin`.
 
 ## API
 

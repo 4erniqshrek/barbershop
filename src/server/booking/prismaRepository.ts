@@ -4,6 +4,15 @@ import { SlotTakenError, type BookingRepository } from "./repository";
 const LIVE = ["PENDING", "CONFIRMED", "COMPLETED"] as const;
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
+/** Turns a database overlap or deadlock refusal into SlotTakenError. */
+export function asSlotError(error: unknown): unknown {
+  const message = error instanceof Error ? error.message : "";
+  const taken =
+    ["appointments_no_overlap", "23P01", "40P01"].some((s) => message.includes(s)) ||
+    (error as { code?: string }).code === "P2034";
+  return taken ? new SlotTakenError() : error;
+}
+
 export function prismaRepository(db: PrismaClient): BookingRepository {
   return {
     settings: () => db.businessSettings.findUniqueOrThrow({ where: { id: 1 } }),
@@ -63,11 +72,7 @@ export function prismaRepository(db: PrismaClient): BookingRepository {
           await tx.appointment.create({ data: { ...booking, customerId: id } });
         });
       } catch (error) {
-        const message = error instanceof Error ? error.message : "";
-        if (message.includes("appointments_no_overlap") || message.includes("23P01") || message.includes("40P01") || (error as { code?: string }).code === "P2034") {
-          throw new SlotTakenError();
-        }
-        throw error;
+        throw asSlotError(error);
       }
     },
   };

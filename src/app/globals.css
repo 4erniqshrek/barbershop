@@ -43,3 +43,20 @@ input { display: block; width: 100%; background: var(--panel); color: var(--text
 .error { border-left: 3px solid #e06c5f; padding-left: .8rem; }
 .error .link { display: inline; padding: 0; }
 .reference { white-space: nowrap; color: var(--gold); font-size: 1.4rem; letter-spacing: .08em; }
+body:has(.admin) .floating { display: none; }
+select { display: block; width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: .7rem; font: inherit; margin: .5rem 0; }
+input { color-scheme: dark; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .6rem; align-items: end; margin: .8rem 0; }
+.row select { margin: 0; }
+.check { display: flex; gap: .5rem; align-items: center; }
+.check input { width: auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .6rem; }
+.stats div, article { background: var(--panel); border: 1px solid var(--line); padding: .8rem; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; font-size: 1.5rem; color: var(--gold); }
+article { margin: .8rem 0; overflow-wrap: anywhere; }
+article p { margin: 0 0 .4rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bar { display: flex; gap: .6rem; align-items: center; }
+.bar i { height: .7rem; background: var(--gold); }
+.notice { position: sticky; top: 0; background: var(--panel); border: 1px solid var(--gold); padding: .6rem; }

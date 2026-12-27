@@ -10,9 +10,10 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/slots.test.ts tests/api.test.ts",
+    "test": "tsx --test tests/slots.test.ts tests/api.test.ts tests/admin.test.ts",
     "test:db": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f tests/double-booking.sql",
     "test:integration": "tsx --test tests/prisma.integration.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f prisma/seed.sql"
   },

@@ -64,7 +64,7 @@ export async function getAvailability(
   return { timeZone: settings.timeZone, slots: slots.map((s) => s.toISOString()) };
 }
 
-function newReference(): string {
+export function newReference(): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I
   return "BK-" + Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join("");
 }
